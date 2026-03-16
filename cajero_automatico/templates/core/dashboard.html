@@ -1,0 +1,104 @@
+<!-- templates/core/dashboard.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Cajero Automático</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>Universidad Salesiana</h1>
+                <h2>Cajero Automático</h2>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'deposito' %}">Depósito</a></li>
+                    <li><a href="{% url 'retiro' %}">Retiro</a></li>
+                    <li><a href="{% url 'transferencia' %}">Transferencia</a></li>
+                    <li><a href="{% url 'logout' %}">Cerrar Sesión</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <div class="welcome-message">
+                <h2>Bienvenido, {{ user.get_full_name }}</h2>
+            </div>
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="balance-card">
+                <h3>Saldo Disponible</h3>
+                <p class="balance">$ {{ perfil.saldo|floatformat:2 }}</p>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h4>Total Depósitos</h4>
+                    <p>$ {{ total_depositos|floatformat:2 }}</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Retiros</h4>
+                    <p>$ {{ total_retiros|floatformat:2 }}</p>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Acciones Rápidas</h3>
+                <div class="action-buttons">
+                    <a href="{% url 'deposito' %}" class="btn-action">Depositar</a>
+                    <a href="{% url 'retiro' %}" class="btn-action">Retirar</a>
+                    <a href="{% url 'transferencia' %}" class="btn-action">Transferir</a>
+                </div>
+            </div>
+
+            <div class="recent-transactions">
+                <h3>Últimas Transacciones</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Monto</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaccion in transacciones %}
+                        <tr>
+                            <td>{{ transaccion.fecha|date:"d/m/Y H:i" }}</td>
+                            <td>{{ transaccion.get_tipo_display }}</td>
+                            <td class="{% if transaccion.tipo == 'deposito' %}positive{% else %}negative{% endif %}">
+                                $ {{ transaccion.monto|floatformat:2 }}
+                            </td>
+                            <td>{{ transaccion.descripcion }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">No hay transacciones recientes</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer>
+            <p>Todos los derechos reservados and532@upse.io</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!-- templates/core/inicio.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cajero Automático | Universidad Salesiana</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>Universidad Salesiana</h1>
+                <h2>Carrera Ingeniería de Sistemas</h2>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+                    <li><a href="#">Docentes</a></li>
+                    <li><a href="#">Director</a></li>
+                    <li><a href="#">Contacto</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard' %}">Mi Cuenta</a></li>
+                        <li><a href="{% url 'logout' %}">Cerrar Sesión</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Iniciar Sesión</a></li>
+                        <li><a href="{% url 'registro' %}">Registrarse</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <div class="services">
+                <div class="service-card">
+                    <h3>Desarrollador Web</h3>
+                    <p>Aprende a crear sitios y aplicaciones web modernas con las últimas tecnologías.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Administrador de Servidores y Redes</h3>
+                    <p>Gestione servidores, redes y la infraestructura IT para empresas y organizaciones.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Comunicaciones</h3>
+                    <p>Explora el mundo de las telecomunicaciones y la transmisión de datos.</p>
+                </div>
+            </div>
+
+            {% if not user.is_authenticated %}
+            <div class="cajero-section">
+                <h2>Cajero Automático</h2>
+                <p>Accede a tu cuenta para realizar operaciones bancarias</p>
+                <a href="{% url 'login' %}" class="btn-primary">Iniciar Sesión</a>
+                <a href="{% url 'registro' %}" class="btn-secondary">Registrarse</a>
+            </div>
+            {% endif %}
+        </main>
+
+        <footer>
+            <p>Todos los derechos reservados and532@upse.io</p>
+        </footer>
+    </div>
+</body>
+</html>

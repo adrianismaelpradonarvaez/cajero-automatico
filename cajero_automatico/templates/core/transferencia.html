@@ -1,0 +1,122 @@
+<!-- templates/core/transferencia.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transferencia | Cajero Automático</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>Universidad Salesiana</h1>
+                <h2>Cajero Automático - Transferencia</h2>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'deposito' %}">Depósito</a></li>
+                    <li><a href="{% url 'retiro' %}">Retiro</a></li>
+                    <li><a href="{% url 'transferencia' %}">Transferencia</a></li>
+                    <li><a href="{% url 'logout' %}">Cerrar Sesión</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <div class="form-container">
+                <h2>Realizar Transferencia</h2>
+                
+                {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                            <div class="message {{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <div class="balance-info" style="text-align: center; margin-bottom: 20px; padding: 10px; background: #f0f0f0; border-radius: 5px;">
+                    <p><strong>Saldo actual:</strong> ${{ user.perfil.saldo|floatformat:2 }}</p>
+                </div>
+                
+                <form method="POST" action="{% url 'transferencia' %}">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="destinatario">Cédula del destinatario:</label>
+                        <input type="text" id="destinatario" name="destinatario" maxlength="10" required placeholder="Ingrese la cédula">
+                        <small style="color: #666; display: block; margin-top: 5px;">Ingrese la cédula de la persona que recibirá la transferencia</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="monto">Monto a transferir:</label>
+                        <input type="number" id="monto" name="monto" step="0.01" min="0.01" max="{{ user.perfil.saldo }}" required placeholder="0.00">
+                        <small style="color: #666; display: block; margin-top: 5px;">Máximo disponible: ${{ user.perfil.saldo|floatformat:2 }}</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="concepto">Concepto (opcional):</label>
+                        <input type="text" id="concepto" name="concepto" placeholder="Ej: Pago de servicios, préstamo, etc.">
+                    </div>
+                    
+                    <button type="submit" class="form-submit" style="background: #007bff;">Transferir</button>
+                    <a href="{% url 'dashboard' %}" class="form-submit" style="background: #6c757d; text-align: center; text-decoration: none; display: inline-block; margin-top: 10px;">Cancelar</a>
+                </form>
+                
+                <div class="info-box" style="margin-top: 20px; padding: 15px; background: #e8f4fd; border-radius: 5px; border-left: 4px solid #007bff;">
+                    <h4 style="color: #007bff; margin-bottom: 10px;">ℹ️ Información importante</h4>
+                    <ul style="margin-left: 20px; color: #333;">
+                        <li>La transferencia es inmediata</li>
+                        <li>El destinatario debe estar registrado en el sistema</li>
+                        <li>No se puede transferir a tu propia cuenta</li>
+                        <li>Recibirás una notificación de la transferencia</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Todos los derechos reservados and532@upse.io</p>
+        </footer>
+    </div>
+
+    <script>
+        // Buscar destinatario por cédula (simulado)
+        document.getElementById('destinatario').addEventListener('blur', function() {
+            const cedula = this.value;
+            if (cedula.length === 10) {
+                // Aquí podrías hacer una petición AJAX para verificar si existe
+                // Por ahora solo mostramos un mensaje
+                console.log('Buscando destinatario con cédula: ' + cedula);
+            }
+        });
+
+        // Validar transferencia
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const monto = parseFloat(document.getElementById('monto').value);
+            const saldo = {{ user.perfil.saldo }};
+            const destinatario = document.getElementById('destinatario').value;
+            
+            if (!destinatario || destinatario.length < 10) {
+                e.preventDefault();
+                alert('Por favor ingresa una cédula válida');
+                return;
+            }
+            
+            if (monto > saldo) {
+                e.preventDefault();
+                alert('El monto no puede ser mayor a tu saldo disponible ($' + saldo.toFixed(2) + ')');
+            }
+            
+            if (monto <= 0) {
+                e.preventDefault();
+                alert('El monto debe ser mayor a 0');
+            }
+        });
+    </script>
+</body>
+</html>
